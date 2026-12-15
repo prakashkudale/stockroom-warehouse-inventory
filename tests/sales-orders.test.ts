@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { test } from 'node:test';
+import { fixture, password } from './fixture.ts';
+
+test('sales drafts, reservations, cancellation and shipping preserve stock and history', async context => {
+  const app = await fixture(); context.after(app.close);
+  const owner = await app.register('sales-owner@example.test', 'Sales Owner');
+  const outsider = await app.register('sales-outsider@example.test', 'Outsider');
+  const base = `/organizations/${owner.organization.id}`;
+  const warehouse = await (await owner.account.call(`${base}/warehouses`, 'POST', { name: 'Main', code: 'MAIN', city: 'Surat', requestId: randomUUID() })).json();
+  const otherWarehouse = await (await owner.account.call(`${base}/warehouses`, 'POST', { name: 'Other', code: 'OTHER', city: 'Surat', requestId: randomUUID() })).json();
+  const master = async (kind: string, name: string) => (await (await owner.account.call(`${base}/${kind}`, 'POST', { name })).json()).id as string;
+  const categoryId = await master('categories', 'General'), supplierId = await master('suppliers', 'Supplier'), unitId = await master('units', 'Piece'), customerId = await master('customers', 'Acme');
+  const productId = (await (await owner.account.call(`${base}/products`, 'POST', { name: 'Water', code: 'WATER', categoryId, supplierId, unitId, priceCents: 100, requestId: randomUUID(), warehouseId: warehouse.id })).json()).id as string;
+  const stock = `${base}/warehouses/${warehouse.id}`;
+  assert.equal((await owner.account.call(`${stock}/opening-stock`, 'POST', { productId, productRevision: 1, quantityMilli: 10000, minimumMilli: 2000, requestId: randomUUID() })).status, 201);
+  const path = `${base}/sales-orders`;
+  const body = { warehouseId: warehouse.id, customerId, reference: 'WEB-1', notes: '', lines: [{ productId, unitId, quantityMilli: 4000 }], requestId: randomUUID() };
+  assert.equal((await app.client().call(path, 'POST', body)).status, 401);
+  assert.equal((await outsider.account.call(path, 'POST', body)).status, 404);
+  await owner.account.call(`${base}/invitations`, 'POST', { email: 'sales-staff@example.test', role: 'STAFF', warehouseIds: [warehouse.id] });
+  const staff = app.client(); await staff.call('/invitations/accept', 'POST', { token: app.latest('sales-staff@example.test', 'invite'), name: 'Staff', password });
+  assert.equal((await staff.call(path, 'POST', body)).status, 403);
+  await owner.account.call(`${base}/invitations`, 'POST', { email: 'sales-manager@example.test', role: 'MANAGER', warehouseIds: [warehouse.id] });
+  const manager = app.client(); await manager.call('/invitations/accept', 'POST', { token: app.latest('sales-manager@example.test', 'invite'), name: 'Manager', password });
+  assert.equal((await manager.call(`${path}/options?warehouseId=${otherWarehouse.id}`)).status, 404);
+  assert.equal((await manager.call(`${path}/options?warehouseId=${warehouse.id}`)).status, 200);
+  assert.equal((await owner.account.call(path, 'POST', { ...body, lines: [body.lines[0], body.lines[0]], requestId: randomUUID() })).status, 400);
+  const created = await owner.account.call(path, 'POST', body); assert.equal(created.status, 201);
+  let order = await created.json(); assert.equal(order.status, 'DRAFT'); assert.equal(order.revision, 1);
+  assert.equal((await owner.account.call(path, 'POST', body)).status, 200);
+  assert.equal((await owner.account.call(path, 'POST', { ...body, reference: 'changed' })).status, 409);
+  assert.equal((await owner.account.call(`${stock}/stock`)).status, 200);
+  const getStock = async () => (await (await owner.account.call(`${stock}/stock`)).json()).items.find((item: { productId: string }) => item.productId === productId);
+  assert.equal((await getStock()).reservedMilli, 0);
+  assert.equal((await owner.account.call(`${path}/${order.id}`, 'PATCH', { ...body, quantityMilli: undefined, lines: [{ productId, unitId, quantityMilli: 6000 }], revision: 2 })).status, 409);
+  const edited = await owner.account.call(`${path}/${order.id}`, 'PATCH', { ...body, lines: [{ productId, unitId, quantityMilli: 6000 }], revision: 1 });
+  assert.equal(edited.status, 200); order = await edited.json(); assert.equal(order.revision, 2);
+  assert.equal((await owner.account.call(`${path}/${order.id}/confirm`, 'POST', { revision: 1 })).status, 409);
+  assert.equal((await owner.account.call(`${path}/${order.id}/confirm`, 'POST', { revision: 2 })).status, 204);
+  assert.equal((await owner.account.call(`${path}/${order.id}/confirm`, 'POST', { revision: 2 })).status, 204);
+  assert.equal((await getStock()).quantityMilli, 10000); assert.equal((await getStock()).reservedMilli, 6000);
+  assert.equal((await owner.account.call(`${stock}/stock/${productId}/movements`, 'POST', { kind: 'OUT', quantityMilli: 5000, revision: 2, reason: 'Other use', requestId: randomUUID() })).status, 409);
+  const competing = await owner.account.call(path, 'POST', { ...body, requestId: randomUUID(), lines: [{ productId, unitId, quantityMilli: 5000 }] });
+  const competingOrder = await competing.json();
+  assert.equal((await owner.account.call(`${path}/${competingOrder.id}/confirm`, 'POST', { revision: 1 })).status, 409);
+  assert.equal((await owner.account.call(`${path}/${order.id}/cancel`, 'POST', { revision: 3 })).status, 204);
+  assert.equal((await owner.account.call(`${path}/${order.id}/cancel`, 'POST', { revision: 3 })).status, 204);
+  assert.equal((await getStock()).reservedMilli, 0); assert.equal((await getStock()).quantityMilli, 10000);
+  assert.equal((await owner.account.call(`${path}/${competingOrder.id}/confirm`, 'POST', { revision: 1 })).status, 204);
+  assert.equal((await getStock()).reservedMilli, 5000);
+  assert.equal((await owner.account.call(`${path}/${competingOrder.id}/ship`, 'POST', { revision: 1 })).status, 409);
+  const shipped = await owner.account.call(`${path}/${competingOrder.id}/ship`, 'POST', { revision: 2 });
+  assert.equal(shipped.status, 200); const shipment = await shipped.json(); assert.equal(shipment.status, 'SHIPPED'); assert.equal(shipment.shippedBy, 'Sales Owner');
+  assert.equal((await owner.account.call(`${path}/${competingOrder.id}/ship`, 'POST', { revision: 2 })).status, 200);
+  assert.equal((await getStock()).quantityMilli, 5000); assert.equal((await getStock()).reservedMilli, 0);
+  assert.equal((await owner.account.call(`${path}/${competingOrder.id}/cancel`, 'POST', { revision: 3 })).status, 409);
+  const history = (await (await owner.account.call(`${stock}/stock`)).json()).history;
+  assert.equal(history.filter((item: { kind: string; reference: string }) => item.kind === 'OUT' && item.reference === shipment.orderNumber).length, 1);
+  assert.equal(app.db.all('SELECT * FROM sales_shipments').length, 1);
+});
+
+test('a multi-product shipment rolls back every stock change if one line fails', async context => {
+  const app = await fixture(); context.after(app.close);
+  const owner = await app.register('sales-atomic@example.test', 'Atomic Sales');
+  const base = `/organizations/${owner.organization.id}`;
+  const warehouse = await (await owner.account.call(`${base}/warehouses`, 'POST', { name: 'Main', code: 'MAIN', city: 'Surat', requestId: randomUUID() })).json();
+  const master = async (kind: string, name: string) => (await (await owner.account.call(`${base}/${kind}`, 'POST', { name })).json()).id as string;
+  const categoryId = await master('categories', 'General'), supplierId = await master('suppliers', 'Supplier'), unitId = await master('units', 'Piece'), customerId = await master('customers', 'Acme');
+  const productIds: string[] = [];
+  for (const code of ['ATOMIC-1', 'ATOMIC-2']) {
+    const product = await (await owner.account.call(`${base}/products`, 'POST', { name: code, code, categoryId, supplierId, unitId, priceCents: 100, requestId: randomUUID(), warehouseId: warehouse.id })).json();
+    productIds.push(product.id);
+    assert.equal((await owner.account.call(`${base}/warehouses/${warehouse.id}/opening-stock`, 'POST', { productId: product.id, productRevision: 1, quantityMilli: 10000, minimumMilli: 0, requestId: randomUUID() })).status, 201);
+  }
+  const path = `${base}/sales-orders`;
+  const created = await owner.account.call(path, 'POST', { warehouseId: warehouse.id, customerId, lines: productIds.map(productId => ({ productId, unitId, quantityMilli: 2000 })), requestId: randomUUID() });
+  const order = await created.json(); assert.equal(created.status, 201);
+  assert.equal((await owner.account.call(`${path}/${order.id}/confirm`, 'POST', { revision: 1 })).status, 204);
+  app.db.run(`CREATE TRIGGER block_second_sales_line BEFORE INSERT ON sales_shipment_lines WHEN NEW.product_id='${productIds[1]}' BEGIN SELECT RAISE(ABORT,'test failure'); END`);
+  assert.equal((await owner.account.call(`${path}/${order.id}/ship`, 'POST', { revision: 2 })).status, 500);
+  const get = async () => (await (await owner.account.call(`${base}/warehouses/${warehouse.id}/stock`)).json()).items;
+  for (const item of await get()) { assert.equal(item.quantityMilli, 10000); assert.equal(item.reservedMilli, 2000); }
+  assert.equal(app.db.all('SELECT * FROM sales_shipments').length, 0);
+  assert.equal(app.db.all('SELECT * FROM stock_movements').length, 0);
+  assert.equal((await (await owner.account.call(path)).json()).items[0].status, 'CONFIRMED');
+  app.db.run('DROP TRIGGER block_second_sales_line');
+  assert.equal((await owner.account.call(`${path}/${order.id}/ship`, 'POST', { revision: 2 })).status, 200);
+  for (const item of await get()) { assert.equal(item.quantityMilli, 8000); assert.equal(item.reservedMilli, 0); }
+  assert.equal(app.db.all('SELECT * FROM stock_movements').length, 2);
+});

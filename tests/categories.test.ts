@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { test } from 'node:test';
+import { fixture } from './fixture.ts';
+
+test('category master normalizes duplicates, protects businesses, preserves inactive selections and renames linked products',async context=>{
+  const app=await fixture();context.after(app.close);
+  const owner=await app.register('category@example.test','Categories');
+  const other=await app.register('category-other@example.test','Other');
+  const base='/organizations/'+owner.organization.id;
+  const post=await owner.account.call(base+'/categories','POST',{name:'  Home   Goods  '});
+  assert.equal(post.status,201);
+  const category=await post.json();
+  assert.equal(category.name,'Home Goods');
+  assert.equal((await owner.account.call(base+'/categories','POST',{name:'home goods'})).status,409);
+  assert.equal((await owner.account.call(base+'/categories','POST',{name:'　Ｈｏｍｅ Goods'})).status,409);
+  assert.equal((await owner.account.call(base+'/categories','POST',{name:' '})).status,400);
+  assert.equal((await other.account.call(base+'/categories')).status,404);
+  assert.equal((await other.account.call(base+'/categories/'+category.id,'PATCH',{...category,name:'Other'})).status,404);
+  const supplier=await (await owner.account.call(base+'/suppliers','POST',{name:'Supplier'})).json();
+  const unit=await (await owner.account.call(base+'/units','POST',{name:'Piece'})).json();
+  const p={name:'Bottle',code:'BOTTLE',categoryId:category.id,priceCents:500,supplierId:supplier.id,unitId:unit.id,requestId:randomUUID()};
+  const product=await (await owner.account.call(base+'/products','POST',p)).json();
+  assert.equal((await owner.account.call(base+'/categories/'+category.id,'PATCH',{...category,name:'Household',active:false})).status,200);
+  assert.equal((await owner.account.call(base+'/categories/'+category.id,'PATCH',{...category,name:'Stale',active:true})).status,409);
+  const list=await (await owner.account.call(base+'/products')).json();
+  assert.equal(list[0].category,'Household');
+  assert.equal((await owner.account.call(base+'/products','POST',{...p,code:'NEW',requestId:randomUUID()})).status,409);
+  assert.equal((await owner.account.call(base+'/products/'+product.id,'PATCH',{...product,name:'Updated'})).status,200);
+  const foreignCategory=await (await other.account.call('/organizations/'+other.organization.id+'/categories','POST',{name:'Private'})).json();
+  assert.equal((await owner.account.call(base+'/products','POST',{...p,code:'FOREIGN',categoryId:foreignCategory.id,requestId:randomUUID()})).status,400);
+  const categories=await (await owner.account.call(base+'/categories')).json();
+  assert.equal(categories[0].productCount,1);
+  assert.equal(categories[0].active,false);
+  assert.equal((await owner.account.call(base+'/categories/'+category.id,'PATCH',{...categories[0],active:true})).status,200);
+  assert.equal((await owner.account.call(base+'/products','POST',{...p,code:'NEW',requestId:randomUUID()})).status,201);
+});

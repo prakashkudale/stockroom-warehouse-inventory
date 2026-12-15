@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { test } from 'node:test';
+import { fixture } from './fixture.ts';
+
+test('master lists are cached per business and refresh after master or product changes', async context => {
+  const app = await fixture(); context.after(app.close);
+  const first = await app.register('cache-first@example.test', 'First');
+  const second = await app.register('cache-second@example.test', 'Second');
+  const firstBase = `/organizations/${first.organization.id}`, secondBase = `/organizations/${second.organization.id}`;
+  const create = async (base: string, kind: string, name: string, account = first.account) => (await (await account.call(`${base}/${kind}`, 'POST', { name })).json()).id as string;
+  const categoryId = await create(firstBase, 'categories', 'Drinks');
+  const supplierId = await create(firstBase, 'suppliers', 'Supplier');
+  const unitId = await create(firstBase, 'units', 'Piece');
+  await create(secondBase, 'categories', 'Other business', second.account);
+  const originalAll = app.db.all;
+  let categoryReads = 0;
+  app.db.all = ((sql: string, ...values: Parameters<typeof originalAll> extends [string, ...infer Rest] ? Rest : never) => {
+    if (sql.includes('FROM categories c WHERE c.organization_id')) categoryReads++;
+    return originalAll(sql, ...values);
+  }) as typeof originalAll;
+  const get = async (base: string, account = first.account) => (await (await account.call(`${base}/categories`)).json()) as { id: string; name: string; productCount: number; revision: number; active: boolean }[];
+  assert.equal((await get(firstBase))[0].name, 'Drinks');
+  assert.equal((await get(firstBase))[0].name, 'Drinks');
+  assert.equal(categoryReads, 1, 'second read should use the cache');
+  assert.equal((await get(secondBase, second.account))[0].name, 'Other business');
+  assert.equal(categoryReads, 2, 'another business needs its own cache entry');
+  assert.equal((await first.account.call(`${firstBase}/categories/${categoryId}`, 'PATCH', { name: 'Beverages', active: true, revision: 1 })).status, 200);
+  assert.equal((await get(firstBase))[0].name, 'Beverages');
+  assert.equal(categoryReads, 3);
+  const product = await first.account.call(`${firstBase}/products`, 'POST', { name: 'Water', code: 'WATER', categoryId, supplierId, unitId, priceCents: 100, requestId: randomUUID() });
+  assert.equal(product.status, 201);
+  assert.equal((await get(firstBase))[0].productCount, 1);
+  assert.equal(categoryReads, 4, 'product creation must invalidate category counts');
+  app.db.run('UPDATE categories SET name=? WHERE id=?', 'Externally changed', categoryId);
+  app.db.run('UPDATE master_cache_versions SET version=version+1 WHERE organization_id=? AND table_name=?', first.organization.id, 'categories');
+  assert.equal((await get(firstBase))[0].name, 'Externally changed');
+  assert.equal(categoryReads, 5, 'a version change from another server must invalidate the local cache');
+  assert.equal((await get(secondBase, second.account))[0].name, 'Other business');
+});
