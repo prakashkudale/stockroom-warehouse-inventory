@@ -17,7 +17,7 @@ Reviewed on 15 December 2026 against the practical assignment, the project plan 
 | Automated tests for major features | Complete | `npm test`: 29/29 test groups passed on 15 December 2026, including password recovery and order pagination. `npm run build` and the Chrome browser check also passed. |
 | Sample data and setup guide | Complete in source | `npm run demo:seed` creates an isolated database with two businesses, four accounts, four warehouses, products, stock states, and orders. See [DEMO.md](DEMO.md). An already-created demo database does not change automatically. |
 | README, approach, challenges, time, limits | Complete | See [README.md](README.md). |
-| Public GitHub link | Pending | The workspace is now a local Git repository. Publish it, then add the repository link to README. |
+| Public GitHub link | Complete | The public [Stockroom repository](https://github.com/prakashkudale/stockroom-warehouse-inventory) is linked from README. |
 | Hosted deployment and live email | Pending for a hosted demo | No hosted URL is configured. The configured local SMTP server accepted test invitation and password-reset emails; the recipient confirmed both arrived. Target-host delivery would need a separate check. |
 
 ## Verification detail
@@ -32,4 +32,4 @@ Reviewed on 15 December 2026 against the practical assignment, the project plan 
 
 1. Recheck email delivery from the target host if a hosted demo is planned.
 2. Run a fresh checkout from the published repository using only README and DEMO instructions.
-3. Add the public repository link and, if hosted, the live URL to README.
+3. Add a live URL to README if the app is hosted later.

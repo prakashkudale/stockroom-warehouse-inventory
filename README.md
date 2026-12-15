@@ -1,5 +1,7 @@
 # Stockroom
 
+[GitHub repository](https://github.com/prakashkudale/stockroom-warehouse-inventory)
+
 Stockroom is a warehouse inventory app for businesses with multiple locations and team roles. It runs locally as one Node.js server with a React interface and a SQLite database. The interface has light and dark themes and works on desktop and mobile screens.
 
 ## What is included

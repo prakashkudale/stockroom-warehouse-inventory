@@ -16,7 +16,7 @@ This review compares the four-page Praella practical test with the current code,
 | Priority | Finding | Evidence and impact | PDF or extra? |
 | --- | --- | --- | --- |
 | Resolved | Password reset was missing despite the README claim. | The sign-in screen now requests a 30-minute single-use link, sets a new password, and revokes old sessions. API and browser tests cover the flow. | Extra common feature; documentation accuracy is required by the PDF. |
-| High | Public GitHub repository link is still missing. | Local Git repository has no remote. This is an explicit submission deliverable. | PDF required. |
+| Resolved | Public GitHub repository link was missing. | A public repository was created at [stockroom-warehouse-inventory](https://github.com/prakashkudale/stockroom-warehouse-inventory), and README now links to it. | PDF required. |
 | Resolved | The running demo previously had one business. | The old demo was backed up, a fresh two-business database was seeded, and both Admin logins and warehouse isolation were verified on localhost:3001. | Sample data and isolated access demo: PDF deliverable plus our PRD. |
 | Resolved | Bulk count previously could leave a partly updated batch. | [bulk-counts.ts](src/server/bulk-counts.ts) now commits all rows in one transaction or rolls all back. A forced failure on the second row verifies that both stock counts and history stay unchanged. The UI and README state this rule. | PDF asks for background jobs; all-or-nothing is our added rule. |
 | Resolved | Warehouse Stock history previously had no page limit. | [stock.ts](src/server/stock.ts) now counts and returns only the requested history page. The stock screen has separate page controls for stock items and movement history. An integration test checks the page boundary and total. | PDF scalability requirement. |
@@ -47,8 +47,8 @@ This review compares the four-page Praella practical test with the current code,
 | REST API with JWT | Implemented and tested; endpoint examples are in README. |
 | Background jobs, cache, inventory search/filter/page | Implemented; stock history and order lists now use server pagination. |
 | Automated tests | Major flows have API tests and a Chrome flow check; both passed in this review. |
-| README, sample seed, public repository | README and fresh two-business demo exist; public repository remains to finish. |
+| README, sample seed, public repository | README, fresh two-business demo, and public repository exist. |
 
-## Recommended order
+## Submission status
 
-1. Recheck SMTP delivery, improve API instructions, update time estimate, then publish the repository.
+Local build, focused stock-filter check, demo isolation, SMTP inbox delivery, README details, and repository preparation are complete. Hosting remains optional.
