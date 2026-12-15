@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react';
-import type { WarehouseStock } from '../shared/types.ts';
-import { formatQuantity, parseQuantity } from '../shared/quantities.ts';
-import { errorMessage, RequestError } from './api.ts';
-import { Dialog, Notice } from './common.tsx';
+import type { WarehouseStock } from '../../../shared/types.ts';
+import { formatQuantity, parseQuantity } from '../../../shared/quantities.ts';
+import { errorMessage, RequestError } from '../../api.ts';
+import { Dialog, Notice } from '../../components/common.tsx';
 
 export function StockCorrection({item,warehouseName,dismiss,refresh,save}:{item:WarehouseStock;warehouseName:string;dismiss:()=>void;refresh:()=>void;save:(body:Record<string,unknown>)=>Promise<void>}) {
   const [count,setCount]=useState(''),[reason,setReason]=useState(''),[reference,setReference]=useState('');

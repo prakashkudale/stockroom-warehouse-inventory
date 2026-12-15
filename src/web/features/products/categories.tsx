@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
-import type { MasterChoice as Category } from '../shared/types.ts';
-import { api, errorMessage } from './api.ts';
-import { Dialog, Empty, Notice } from './common.tsx';
+import type { MasterChoice as Category } from '../../../shared/types.ts';
+import { api, errorMessage } from '../../api.ts';
+import { Dialog, Empty, Notice } from '../../components/common.tsx';
 
 export function Categories({organizationId,kind='categories'}:{organizationId:string;kind?:'categories'|'suppliers'|'units'|'customers'}) {
   const label=kind==='categories'?'Category':kind==='suppliers'?'Supplier':kind==='customers'?'Customer':'Unit';

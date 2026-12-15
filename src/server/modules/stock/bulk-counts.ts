@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import type { Database } from './db.ts';
-import { requireUser, type Settings } from './auth.ts';
-import { HttpError, id, input, text } from './http.ts';
-import { maxQuantityMilli } from '../shared/quantities.ts';
-import { audit } from './organizations.ts';
-import type { Role } from '../shared/types.ts';
+import type { Database } from '../../db.ts';
+import { requireUser, type Settings } from '../accounts/auth.ts';
+import { HttpError, id, input, text } from '../../http.ts';
+import { maxQuantityMilli } from '../../../shared/quantities.ts';
+import { audit } from '../organizations/organizations.ts';
+import type { Role } from '../../../shared/types.ts';
 
 const quantity = z.number().int().min(0).max(maxQuantityMilli);
 const rowInput = z.object({ code: z.string().trim().min(1).max(80), countedMilli: quantity });

@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react';
-import type { WarehouseStock } from '../shared/types.ts';
-import { formatQuantity, maxQuantityMilli, parseQuantity } from '../shared/quantities.ts';
-import { errorMessage, RequestError } from './api.ts';
-import { Dialog, Notice } from './common.tsx';
+import type { WarehouseStock } from '../../../shared/types.ts';
+import { formatQuantity, maxQuantityMilli, parseQuantity } from '../../../shared/quantities.ts';
+import { errorMessage, RequestError } from '../../api.ts';
+import { Dialog, Notice } from '../../components/common.tsx';
 
 export function StockMovement({item,kind,warehouseName,source,dismiss,refresh,save}:{source?:'CUSTOMER_RETURN'|'OTHER';item:WarehouseStock;kind:'RECEIVE'|'OUT';warehouseName:string;dismiss:()=>void;refresh:()=>void;save:(body:Record<string,unknown>)=>Promise<void>}) {
   const [quantity,setQuantity]=useState(''),[reason,setReason]=useState(''),[reference,setReference]=useState('');

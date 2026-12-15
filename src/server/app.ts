@@ -1,16 +1,16 @@
 import express, { type ErrorRequestHandler } from 'express';
 import helmet from 'helmet';
-import { addAuthRoutes, type Settings } from './auth.ts';
+import { addAuthRoutes, type Settings } from './modules/accounts/auth.ts';
 import type { Database } from './db.ts';
 import { HttpError } from './http.ts';
-import { addInvitationRoutes } from './invitations.ts';
-import { organizationRoutes } from './organizations.ts';
+import { addInvitationRoutes } from './modules/accounts/invitations.ts';
+import { organizationRoutes } from './modules/organizations/organizations.ts';
 import { cookieToken } from './security.ts';
-import { productRoutes } from './products.ts';
-import { stockRoutes } from './stock.ts';
-import { purchaseOrderRoutes } from './purchase-orders.ts';
-import { salesOrderRoutes } from './sales-orders.ts';
-import { bulkCountRoutes } from './bulk-counts.ts';
+import { productRoutes } from './modules/products/products.ts';
+import { stockRoutes } from './modules/stock/stock.ts';
+import { purchaseOrderRoutes } from './modules/purchase-orders/purchase-orders.ts';
+import { salesOrderRoutes } from './modules/sales-orders/sales-orders.ts';
+import { bulkCountRoutes } from './modules/stock/bulk-counts.ts';
 
 export function createApp(db: Database, settings: Settings, assets?: string) {
   const app = express();

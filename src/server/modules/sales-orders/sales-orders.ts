@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import type { SQLInputValue } from 'node:sqlite';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import type { Database } from './db.ts';
-import { requireUser, type Settings } from './auth.ts';
-import { HttpError, id, input } from './http.ts';
-import { audit } from './organizations.ts';
-import { maxQuantityMilli } from '../shared/quantities.ts';
-import type { Role } from '../shared/types.ts';
+import type { Database } from '../../db.ts';
+import { requireUser, type Settings } from '../accounts/auth.ts';
+import { HttpError, id, input } from '../../http.ts';
+import { audit } from '../organizations/organizations.ts';
+import { maxQuantityMilli } from '../../../shared/quantities.ts';
+import type { Role } from '../../../shared/types.ts';
 
 const revision=z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 const fields=z.object({warehouseId:id,customerId:id,reference:z.string().trim().max(100).default(''),notes:z.string().trim().max(1000).default(''),

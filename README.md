@@ -27,6 +27,10 @@ Stockroom is a warehouse inventory app for businesses with multiple locations an
 
 Node's SQLite support requires the `--experimental-sqlite` flag on Node 22. The project scripts include it.
 
+## Project structure
+
+Frontend features are grouped in `src/web/features`, with shared components, styles, and workspace navigation in their own folders. Backend feature modules are in `src/server/modules`; application setup, database access, security helpers, and the schema remain in `src/server`. Shared types and validation helpers live in `src/shared`, and automated checks are in `tests`.
+
 ## Run locally
 
 Install Node.js 22.11 or later and npm. From the project folder:

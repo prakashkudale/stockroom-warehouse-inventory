@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Plus, RefreshCw, Trash2 } from 'lucide-react';
-import type { Organization, SalesOrder, Warehouse } from '../shared/types.ts';
-import { formatQuantity, parseQuantity } from '../shared/quantities.ts';
-import { api, errorMessage } from './api.ts';
-import { Dialog, Empty, Notice } from './common.tsx';
-import { FilterSelect } from './filter-select.tsx';
-import { Pagination } from './pagination.tsx';
+import type { Organization, SalesOrder, Warehouse } from '../../../shared/types.ts';
+import { formatQuantity, parseQuantity } from '../../../shared/quantities.ts';
+import { api, errorMessage } from '../../api.ts';
+import { Dialog, Empty, Notice } from '../../components/common.tsx';
+import { FilterSelect } from '../../components/filter-select.tsx';
+import { Pagination } from '../../components/pagination.tsx';
 
 type Choice={id:string;name:string;active:boolean};
 type ProductChoice={id:string;name:string;code:string;unitId:string;unit:string;quantityMilli:number;reservedMilli:number;availableMilli:number;revision:number};

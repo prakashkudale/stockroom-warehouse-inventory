@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Pencil, Plus, RefreshCw, Search } from 'lucide-react';
-import type { Category, Organization, Product, ProductPage, Warehouse } from '../shared/types.ts';
-import { api, errorMessage } from './api.ts';
-import { Dialog, Empty, Notice } from './common.tsx';
-import { Pagination } from './pagination.tsx';
-import { FilterSelect } from './filter-select.tsx';
+import type { Category, Organization, Product, ProductPage, Warehouse } from '../../../shared/types.ts';
+import { api, errorMessage } from '../../api.ts';
+import { Dialog, Empty, Notice } from '../../components/common.tsx';
+import { Pagination } from '../../components/pagination.tsx';
+import { FilterSelect } from '../../components/filter-select.tsx';
 
 export function Products({ organization, warehouses, manageCategories }: { manageCategories:(kind:'categories'|'suppliers'|'units')=>void; organization: Organization; warehouses: Warehouse[] }) {
   const base='/organizations/'+organization.id+'/products';

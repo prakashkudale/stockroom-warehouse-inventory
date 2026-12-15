@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowRight, ShieldCheck, MailCheck, Eye, EyeOff, Check, Circle } from 'lucide-react';
-import { maximumPasswordLength, minimumPasswordLength, newPasswordProblem, passwordChecks, passwordStrength } from '../shared/password.ts';
-import type { InvitationPreview, Session } from '../shared/types.ts';
-import { roleLabels } from '../shared/types.ts';
-import { api, errorMessage, RequestError } from './api.ts';
-import { Brand, Notice, ThemeSwitch } from './common.tsx';
+import { maximumPasswordLength, minimumPasswordLength, newPasswordProblem, passwordChecks, passwordStrength } from '../../../shared/password.ts';
+import type { InvitationPreview, Session } from '../../../shared/types.ts';
+import { roleLabels } from '../../../shared/types.ts';
+import { api, errorMessage, RequestError } from '../../api.ts';
+import { Brand, Notice, ThemeSwitch } from '../../components/common.tsx';
 
 type AuthLink = { type: 'verify' | 'invite' | 'reset'; token: string };
 type Registration = { email: string; organization: string };

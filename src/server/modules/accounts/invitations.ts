@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { Router } from 'express';
 import { z } from 'zod';
-import type { Role } from '../shared/types.ts';
+import type { Role } from '../../../shared/types.ts';
 import { currentUser, signIn, type Settings } from './auth.ts';
-import type { Database } from './db.ts';
-import { HttpError, input, password, text, token } from './http.ts';
-import { assignWarehouses, audit } from './organizations.ts';
-import { hashToken, makeLimiter, passwordHash } from './security.ts';
+import type { Database } from '../../db.ts';
+import { HttpError, input, password, text, token } from '../../http.ts';
+import { assignWarehouses, audit } from '../organizations/organizations.ts';
+import { hashToken, makeLimiter, passwordHash } from '../../security.ts';
 
 export function addInvitationRoutes(api: Router, db: Database, settings: Settings) {
   const limit = makeLimiter();

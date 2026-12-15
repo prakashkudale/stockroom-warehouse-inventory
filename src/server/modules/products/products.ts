@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { requireUser, type Settings } from './auth.ts';
-import type { Database } from './db.ts';
-import { HttpError, id, input, text } from './http.ts';
-import type { Category, Product, Role } from '../shared/types.ts';
-import { audit } from './organizations.ts';
+import { requireUser, type Settings } from '../accounts/auth.ts';
+import type { Database } from '../../db.ts';
+import { HttpError, id, input, text } from '../../http.ts';
+import type { Category, Product, Role } from '../../../shared/types.ts';
+import { audit } from '../organizations/organizations.ts';
 
 const fields = z.object({
   name: text('Product name', 100),

@@ -1,10 +1,10 @@
 import type { Request, Response, Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import type { Organization } from '../shared/types.ts';
-import type { Database } from './db.ts';
-import { email, HttpError, input, password, text, token } from './http.ts';
-import { createToken, endSession, hashToken, makeLimiter, passwordHash, passwordMatches, requestToken, startSession } from './security.ts';
+import type { Organization } from '../../../shared/types.ts';
+import type { Database } from '../../db.ts';
+import { email, HttpError, input, password, text, token } from '../../http.ts';
+import { createToken, endSession, hashToken, makeLimiter, passwordHash, passwordMatches, requestToken, startSession } from '../../security.ts';
 import type { AccountMail } from './mail-template.ts';
 
 export type Mail = AccountMail;

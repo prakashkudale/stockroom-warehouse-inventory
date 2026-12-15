@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import type { PurchaseOrder, ReceiptPreviewLine } from '../shared/types.ts';
-import { api, errorMessage } from './api.ts';
-import { Dialog, Notice } from './common.tsx';
-import { formatQuantity } from '../shared/quantities.ts';
+import type { PurchaseOrder, ReceiptPreviewLine } from '../../../shared/types.ts';
+import { api, errorMessage } from '../../api.ts';
+import { Dialog, Notice } from '../../components/common.tsx';
+import { formatQuantity } from '../../../shared/quantities.ts';
 
 export function PurchaseAction({base,value,kind,dismiss,refreshOrders,openStock,save}:{base:string;value:PurchaseOrder;kind:'confirm'|'receive';dismiss:()=>void;refreshOrders:()=>void;openStock:()=>void;save:(body:Record<string,unknown>)=>Promise<void>}) {
   const [preview,setPreview]=useState<ReceiptPreviewLine[]>(),[loading,setLoading]=useState(kind==='receive'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[refresh,setRefresh]=useState(0);

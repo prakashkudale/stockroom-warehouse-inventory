@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import type { Database } from './db.ts';
-import { requireUser, type Settings } from './auth.ts';
-import { HttpError, id, input, text } from './http.ts';
-import { audit } from './organizations.ts';
-import type { Role } from '../shared/types.ts';
-import { maxQuantityMilli } from '../shared/quantities.ts';
+import type { Database } from '../../db.ts';
+import { requireUser, type Settings } from '../accounts/auth.ts';
+import { HttpError, id, input, text } from '../../http.ts';
+import { audit } from '../organizations/organizations.ts';
+import type { Role } from '../../../shared/types.ts';
+import { maxQuantityMilli } from '../../../shared/quantities.ts';
 
 const amount=z.number().int().min(0).max(maxQuantityMilli);
 const revision=z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
@@ -35,7 +35,7 @@ export function stockRoutes(db:Database,settings:Settings) {
       (?='ALL' OR (?='LOW' AND s.quantity_milli IS NOT NULL AND s.quantity_milli<s.minimum_milli) OR (?='OUT' AND s.quantity_milli=0) OR (?='UNINITIALIZED' AND s.quantity_milli IS NULL) OR (?='AVAILABLE' AND s.quantity_milli>s.reserved_milli))`;
     const args=[s.organization,s.warehouse,search,like,like,categoryId??null,categoryId??null,status,status,status,status,status] as const;
     const total=db.one<{count:number}>(`SELECT COUNT(*) AS count FROM product_warehouses pw JOIN products p ON p.id=pw.product_id LEFT JOIN warehouse_stock s ON s.organization_id=pw.organization_id AND s.warehouse_id=pw.warehouse_id AND s.product_id=pw.product_id WHERE ${where}`, ...args)!.count;
-    const items=db.all<import('../shared/types.ts').WarehouseStock>(`SELECT p.id AS productId,p.name,p.code,u.name AS unit,p.category_id AS categoryId,(SELECT name FROM categories c WHERE c.id=p.category_id) AS category,s.quantity_milli AS quantityMilli,s.reserved_milli AS reservedMilli,(s.quantity_milli-s.reserved_milli) AS availableMilli,s.minimum_milli AS minimumMilli,s.revision,pw.revision AS assignmentRevision,pw.archived_at AS archivedAt
+    const items=db.all<import('../../../shared/types.ts').WarehouseStock>(`SELECT p.id AS productId,p.name,p.code,u.name AS unit,p.category_id AS categoryId,(SELECT name FROM categories c WHERE c.id=p.category_id) AS category,s.quantity_milli AS quantityMilli,s.reserved_milli AS reservedMilli,(s.quantity_milli-s.reserved_milli) AS availableMilli,s.minimum_milli AS minimumMilli,s.revision,pw.revision AS assignmentRevision,pw.archived_at AS archivedAt
       FROM product_warehouses pw JOIN products p ON p.id=pw.product_id LEFT JOIN units u ON u.id=p.unit_id
       LEFT JOIN warehouse_stock s ON s.organization_id=pw.organization_id AND s.warehouse_id=pw.warehouse_id AND s.product_id=pw.product_id
       WHERE ${where} ORDER BY p.name,p.id LIMIT ? OFFSET ?`,...args,pageSize,(page-1)*pageSize);
@@ -64,7 +64,7 @@ export function stockRoutes(db:Database,settings:Settings) {
     const historyArgs=[s.organization,s.warehouse,s.organization,s.warehouse,s.warehouse,s.warehouse,s.warehouse,s.organization,s.warehouse,s.warehouse,s.organization,s.warehouse,s.organization,s.warehouse] as const;
     const historyTotal=db.one<{count:number}>(`SELECT COUNT(*) AS count FROM (${historyQuery})`,...historyArgs)!.count;
     const history=db.all(`SELECT * FROM (${historyQuery}) ORDER BY createdAt DESC,id LIMIT ? OFFSET ?`,...historyArgs,historyPageSize,(historyPage-1)*historyPageSize);
-    const removedItems=s.archived?[]:db.all<import('../shared/types.ts').WarehouseStock>(`SELECT p.id AS productId,p.name,p.code,u.name AS unit,p.category_id AS categoryId,(SELECT name FROM categories c WHERE c.id=p.category_id) AS category,s.quantity_milli AS quantityMilli,s.reserved_milli AS reservedMilli,(s.quantity_milli-s.reserved_milli) AS availableMilli,s.minimum_milli AS minimumMilli,s.revision,pw.revision AS assignmentRevision,pw.archived_at AS archivedAt FROM product_warehouses pw JOIN products p ON p.id=pw.product_id LEFT JOIN units u ON u.id=p.unit_id LEFT JOIN warehouse_stock s ON s.organization_id=pw.organization_id AND s.warehouse_id=pw.warehouse_id AND s.product_id=pw.product_id WHERE pw.organization_id=? AND pw.warehouse_id=? AND pw.archived_at IS NOT NULL ORDER BY p.name,p.id`,s.organization,s.warehouse);
+    const removedItems=s.archived?[]:db.all<import('../../../shared/types.ts').WarehouseStock>(`SELECT p.id AS productId,p.name,p.code,u.name AS unit,p.category_id AS categoryId,(SELECT name FROM categories c WHERE c.id=p.category_id) AS category,s.quantity_milli AS quantityMilli,s.reserved_milli AS reservedMilli,(s.quantity_milli-s.reserved_milli) AS availableMilli,s.minimum_milli AS minimumMilli,s.revision,pw.revision AS assignmentRevision,pw.archived_at AS archivedAt FROM product_warehouses pw JOIN products p ON p.id=pw.product_id LEFT JOIN units u ON u.id=p.unit_id LEFT JOIN warehouse_stock s ON s.organization_id=pw.organization_id AND s.warehouse_id=pw.warehouse_id AND s.product_id=pw.product_id WHERE pw.organization_id=? AND pw.warehouse_id=? AND pw.archived_at IS NOT NULL ORDER BY p.name,p.id`,s.organization,s.warehouse);
     res.json({items:s.archived?[]:items,removedItems,candidates,history,historyTotal,historyPage,historyPageSize,total,page,pageSize});
   });
   routes.post('/warehouses/:warehouseId/opening-stock',(req,res)=>{

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Download, Upload } from 'lucide-react';
-import { api, errorMessage } from './api.ts';
-import { Dialog, Notice } from './common.tsx';
-import { formatQuantity, parseQuantity } from '../shared/quantities.ts';
+import { api, errorMessage } from '../../api.ts';
+import { Dialog, Notice } from '../../components/common.tsx';
+import { formatQuantity, parseQuantity } from '../../../shared/quantities.ts';
 
 type PreviewRow = { rowNumber: number; code: string; countedMilli: number; productName?: string; unit?: string; beforeMilli?: number; reservedMilli?: number; revision?: number; error: string };
 type JobRow = { rowNumber: number; productCode: string; productName: string; countedMilli: number; beforeMilli: number; status: string; error: string };

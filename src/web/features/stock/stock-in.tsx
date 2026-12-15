@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownToLine, RotateCcw, PackageOpen } from 'lucide-react';
-import type { Organization, PurchaseOrder, WarehouseStock } from '../shared/types.ts';
-import { Dialog, Notice } from './common.tsx';
+import type { Organization, PurchaseOrder, WarehouseStock } from '../../../shared/types.ts';
+import { Dialog, Notice } from '../../components/common.tsx';
 import { StockMovement } from './stock-movement.tsx';
-import { PurchaseAction } from './purchase-action.tsx';
-import { api, errorMessage } from './api.ts';
+import { PurchaseAction } from '../purchase-orders/purchase-action.tsx';
+import { api, errorMessage } from '../../api.ts';
 
 export function StockIn({organization,warehouseId,warehouseName,item,dismiss,refresh,openOrders,save}:{organization:Organization;warehouseId:string;warehouseName:string;item:WarehouseStock;dismiss:()=>void;refresh:()=>void;openOrders:()=>void;save:(body:Record<string,unknown>)=>Promise<void>}) {
   const [source,setSource]=useState<'PURCHASE_ORDER'|'CUSTOMER_RETURN'|'OTHER'>();

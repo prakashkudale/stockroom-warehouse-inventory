@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
-import type { WarehouseStock } from '../shared/types.ts';
-import { Dialog, Notice } from './common.tsx';
-import { errorMessage } from './api.ts';
+import type { WarehouseStock } from '../../../shared/types.ts';
+import { Dialog, Notice } from '../../components/common.tsx';
+import { errorMessage } from '../../api.ts';
 
 export function StockRemoval({item,restore,warehouseName,dismiss,save}:{item:WarehouseStock;restore:boolean;warehouseName:string;dismiss:()=>void;save:()=>Promise<void>}) {
   const [busy,setBusy]=useState(false),[error,setError]=useState('');

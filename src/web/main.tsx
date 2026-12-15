@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '../shared/types.ts';
-import { AccountScreen, readAuthLink } from './accounts.tsx';
+import { AccountScreen, readAuthLink } from './features/accounts/accounts.tsx';
 import { api, errorMessage, RequestError } from './api.ts';
-import { Brand, Empty, Notice } from './common.tsx';
-import { readWorkspaceContext, rememberedWarehouse, saveWorkspaceContext } from './workspace-context.ts';
-import { Workspace } from './workspace.tsx';
+import { Brand, Empty, Notice } from './components/common.tsx';
+import { readWorkspaceContext, rememberedWarehouse, saveWorkspaceContext } from './workspace/workspace-context.ts';
+import { Workspace } from './workspace/workspace.tsx';
 import '@fontsource-variable/plus-jakarta-sans/index.css';
-import './canvas.css';
-import './styles.css';
+import './styles/canvas.css';
+import './styles/styles.css';
 
 let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 try {

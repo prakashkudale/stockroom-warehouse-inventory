@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import type { Invitation, Role, TeamMember, Warehouse } from '../shared/types.ts';
-import { deliver, requireUser, type Settings } from './auth.ts';
-import type { Database } from './db.ts';
-import { access, email, HttpError, id, input, text } from './http.ts';
-import { createToken, hashToken, makeLimiter } from './security.ts';
+import type { Invitation, Role, TeamMember, Warehouse } from '../../../shared/types.ts';
+import { deliver, requireUser, type Settings } from '../accounts/auth.ts';
+import type { Database } from '../../db.ts';
+import { access, email, HttpError, id, input, text } from '../../http.ts';
+import { createToken, hashToken, makeLimiter } from '../../security.ts';
 
 const fields = z.object({ name: text('Warehouse name', 100), code: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9-]{0,15}$/, 'Use up to 16 letters, numbers, or dashes.'), city: text('City', 100) });
 const revision = z.object({ revision: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) });

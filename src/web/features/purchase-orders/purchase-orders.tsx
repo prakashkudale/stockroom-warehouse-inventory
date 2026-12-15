@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
-import type { Category, Organization, PurchaseOrder, Warehouse } from '../shared/types.ts';
-import { api, errorMessage } from './api.ts';
+import type { Category, Organization, PurchaseOrder, Warehouse } from '../../../shared/types.ts';
+import { api, errorMessage } from '../../api.ts';
 import { PurchaseAction } from './purchase-action.tsx';
-import { Dialog, Empty, Notice } from './common.tsx';
-import { FilterSelect } from './filter-select.tsx';
-import { Pagination } from './pagination.tsx';
-import { formatQuantity, parseQuantity } from '../shared/quantities.ts';
-import { formatMoney, lineTotal, maxPriceCents } from '../shared/money.ts';
+import { Dialog, Empty, Notice } from '../../components/common.tsx';
+import { FilterSelect } from '../../components/filter-select.tsx';
+import { Pagination } from '../../components/pagination.tsx';
+import { formatQuantity, parseQuantity } from '../../../shared/quantities.ts';
+import { formatMoney, lineTotal, maxPriceCents } from '../../../shared/money.ts';
 
 type Option={id:string;name:string;code:string;supplierId:string;unitId:string;unit:string;priceCents:number};
 type DraftLine={key:string;productId:string;name:string;unitId:string;unit:string;quantity:string;price:string};

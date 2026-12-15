@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { StockDetails, Warehouse, WarehouseStock } from '../shared/types.ts';
-import { formatQuantity, maxQuantityMilli, parseQuantity } from '../shared/quantities.ts';
-import { api, errorMessage, RequestError } from './api.ts';
-import { Dialog, Notice } from './common.tsx';
-import { FilterSelect } from './filter-select.tsx';
+import type { StockDetails, Warehouse, WarehouseStock } from '../../../shared/types.ts';
+import { formatQuantity, maxQuantityMilli, parseQuantity } from '../../../shared/quantities.ts';
+import { api, errorMessage, RequestError } from '../../api.ts';
+import { Dialog, Notice } from '../../components/common.tsx';
+import { FilterSelect } from '../../components/filter-select.tsx';
 
 export function StockTransfer({organizationId,source,item,warehouses,dismiss,refresh,save}:{organizationId:string;source:Warehouse;item:WarehouseStock;warehouses:Warehouse[];dismiss:()=>void;refresh:()=>void;save:(body:Record<string,unknown>)=>Promise<void>}) {
   const [destinationId,setDestinationId]=useState(''),[destinationStock,setDestinationStock]=useState<StockDetails>();

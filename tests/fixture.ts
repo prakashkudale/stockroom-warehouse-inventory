@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../src/server/app.ts';
 import express from 'express';
-import type { Mail } from '../src/server/auth.ts';
+import type { Mail } from '../src/server/modules/accounts/auth.ts';
 import { openDatabase } from '../src/server/db.ts';
 import type { Session } from '../src/shared/types.ts';
 

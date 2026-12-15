@@ -5,12 +5,12 @@ import { StockCorrection } from './stock-correction.tsx';
 import { StockIn } from './stock-in.tsx';
 import { StockMovement } from './stock-movement.tsx';
 import { Plus, RefreshCw, Pencil } from 'lucide-react';
-import type { Organization, Warehouse, StockDetails, WarehouseStock } from '../shared/types.ts';
-import { formatQuantity, parseQuantity } from '../shared/quantities.ts';
-import { api, errorMessage } from './api.ts';
-import { Dialog, Empty, Notice } from './common.tsx';
-import { Pagination } from './pagination.tsx';
-import { FilterSelect } from './filter-select.tsx';
+import type { Organization, Warehouse, StockDetails, WarehouseStock } from '../../../shared/types.ts';
+import { formatQuantity, parseQuantity } from '../../../shared/quantities.ts';
+import { api, errorMessage } from '../../api.ts';
+import { Dialog, Empty, Notice } from '../../components/common.tsx';
+import { Pagination } from '../../components/pagination.tsx';
+import { FilterSelect } from '../../components/filter-select.tsx';
 import { BulkCount } from './bulk-count.tsx';
 
 export function Stock({organization,warehouses,warehouseId,selectWarehouse,openOrders}:{openOrders:()=>void;organization:Organization;warehouses:Warehouse[];warehouseId:string;selectWarehouse:(id:string)=>void}) {

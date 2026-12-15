@@ -1,16 +1,16 @@
 import { MapPin, Pencil, Trash2, ChevronRight, LogOut, Plus, RefreshCw, Search, PackageSearch, Boxes, UsersRound, Warehouse as WarehouseIcon, Menu, X, ClipboardList, Truck, Tags, Factory, Ruler, ContactRound } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { roleLabels, type Invitation, type Organization, type Role, type Session, type Team, type TeamMember, type Warehouse } from '../shared/types.ts';
-import { api, errorMessage, RequestError } from './api.ts';
-import { Categories } from './categories.tsx';
-import { Stock } from './stock.tsx';
-import { PurchaseOrders } from './purchase-orders.tsx';
-import { SalesOrders } from './sales-orders.tsx';
-import { Products } from './products.tsx';
+import { roleLabels, type Invitation, type Organization, type Role, type Session, type Team, type TeamMember, type Warehouse } from '../../shared/types.ts';
+import { api, errorMessage, RequestError } from '../api.ts';
+import { Categories } from '../features/products/categories.tsx';
+import { Stock } from '../features/stock/stock.tsx';
+import { PurchaseOrders } from '../features/purchase-orders/purchase-orders.tsx';
+import { SalesOrders } from '../features/sales-orders/sales-orders.tsx';
+import { Products } from '../features/products/products.tsx';
 import { historyContext, rememberedWarehouse, saveWorkspaceContext } from './workspace-context.ts';
 import { readPage, pageAddress, type Page, type WorkspacePage } from './routes.ts';
-import { Brand, Dialog, Empty, Notice, ThemeSwitch } from './common.tsx';
-import { FilterSelect } from './filter-select.tsx';
+import { Brand, Dialog, Empty, Notice, ThemeSwitch } from '../components/common.tsx';
+import { FilterSelect } from '../components/filter-select.tsx';
 
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();

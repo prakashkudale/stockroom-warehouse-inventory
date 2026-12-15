@@ -3,8 +3,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import nodemailer from 'nodemailer';
 import { createApp } from './app.ts';
-import type { Mail } from './auth.ts';
-import { renderAccountMail } from './mail-template.ts';
+import type { Mail } from './modules/accounts/auth.ts';
+import { renderAccountMail } from './modules/accounts/mail-template.ts';
 import { openDatabase } from './db.ts';
 
 const port = Number(process.env.PORT ?? 3000);

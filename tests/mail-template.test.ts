@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { renderAccountMail, type AccountMail } from '../src/server/mail-template.ts';
+import { renderAccountMail, type AccountMail } from '../src/server/modules/accounts/mail-template.ts';
 
 test('account emails have clear HTML and plain text for every flow', () => {
   for (const [kind, action, expiry] of [
