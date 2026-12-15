@@ -18,18 +18,18 @@ Reviewed on 15 December 2026 against the practical assignment, the project plan 
 | Sample data and setup guide | Complete in source | `npm run demo:seed` creates an isolated database with two businesses, four accounts, four warehouses, products, stock states, and orders. See [DEMO.md](DEMO.md). An already-created demo database does not change automatically. |
 | README, approach, challenges, time, limits | Complete | See [README.md](README.md). |
 | Public GitHub link | Pending | The workspace is now a local Git repository. Publish it, then add the repository link to README. |
-| Hosted deployment and live email | Pending for a hosted demo | No hosted URL is configured. SMTP needs configuration and a delivery check on the target host. Local setup and outbox flow are documented. |
+| Hosted deployment and live email | Pending for a hosted demo | No hosted URL is configured. The configured local SMTP server accepted test invitation and password-reset emails; the recipient confirmed both arrived. Target-host delivery would need a separate check. |
 
 ## Verification detail
 
 - `npm run build` passed.
 - `npm test` passed 29 of 29 test groups when local loopback access was available. The first sandboxed attempt could not connect to its temporary test servers; it did not indicate a product failure.
 - `node --experimental-sqlite --import tsx tests/browser-check.ts` passed its listed flows, including both themes, four viewport widths, mobile navigation, orders, bulk count, and stock actions.
-- A fresh isolated demo seed produced two organizations, four members, and four warehouses with no SQLite foreign-key errors. API sign-in as each demo Admin returned only that Admin's business; cross-business warehouse and product requests were denied. The existing user demo database was left intact.
+- A fresh isolated demo seed produced two organizations, four members, and four warehouses with no SQLite foreign-key errors. API sign-in as each demo Admin returned only that Admin's business; cross-business warehouse and product requests were denied. The existing user demo database was left intact. A pending team invitation was created in the demo only.
 - A clean copy passed `npm ci`, `npm run build`, `npm run demo:seed`, and `npm start`. Its home page and built JavaScript returned HTTP 200. Git ignore checks exclude `.env`, generated databases, demo credentials, dependencies, build output, and the local review screenshot.
 
 ## Final manual checks before publishing
 
-1. Configure the intended SMTP provider and send a real verification or invitation email, if a hosted demo is planned.
+1. Recheck email delivery from the target host if a hosted demo is planned.
 2. Run a fresh checkout from the published repository using only README and DEMO instructions.
 3. Add the public repository link and, if hosted, the live URL to README.

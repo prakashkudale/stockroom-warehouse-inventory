@@ -37,7 +37,7 @@ test('product and stock pagination apply search, filters and access before count
   const getStock = async (query = '') => (await (await owner.account.call(`${stock}${query}`)).json()) as { items: { productId: string }[]; total: number; history: {id:string}[]; historyTotal:number };
   assert.equal((await getStock()).total, 27); assert.equal((await getStock()).items.length, 25);
   assert.equal((await getStock('?page=2&pageSize=25')).items.length, 2);
-  assert.equal((await getStock('?status=LOW')).total, 1);
+  assert.equal((await getStock('?status=LOW')).total, 2);
   assert.equal((await getStock('?status=OUT')).total, 1);
   assert.equal((await getStock('?status=AVAILABLE')).total, 2);
   assert.equal((await getStock('?status=UNINITIALIZED')).total, 24);

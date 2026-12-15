@@ -76,6 +76,24 @@ The browser signs in with a protected session cookie. Another client can request
 
 Send the returned token in `Authorization: Bearer <token>`. Tokens expire after 24 hours. `POST /api/auth/logout` revokes a bearer token. `GET /api/session` returns the signed-in user and business memberships. API routes check current membership and warehouse access; a valid token alone does not grant access to another business. A protected `JWT_SECRET` in `.env` signs the tokens in production.
 
+All paths below start with `/api`. Use an organization ID from `GET /session`; use warehouse and product IDs returned by the list endpoints. List responses contain `items`, `total`, `page`, and `pageSize`. Valid page sizes are 25, 50, and 100. A `404` can mean that the record belongs to another business or is outside your warehouse access; `403` means your role cannot perform the action. Invalid input returns `400`, and a stale revision or conflicting stock action returns `409` with an `error` message.
+
+| Task | Request | Main response |
+| --- | --- | --- |
+| Search products | `GET /organizations/{organizationId}/products?q=bottle&page=1&pageSize=25` | Product page with codes, prices, and master links. |
+| View warehouse stock | `GET /organizations/{organizationId}/warehouses/{warehouseId}/stock?status=LOW&page=1&historyPage=1` | Stock page plus a separately paged movement history. `LOW` includes zero when the minimum is positive; `OUT` includes every zero count. |
+| View purchase orders | `GET /organizations/{organizationId}/purchase-orders?status=CONFIRMED&page=1&pageSize=25` | Matching orders with lines and page total. |
+| View sales orders | `GET /organizations/{organizationId}/sales-orders?status=DRAFT&page=1&pageSize=25` | Matching orders with lines and page total. |
+| Track a bulk count | `GET /organizations/{organizationId}/warehouses/{warehouseId}/bulk-counts/{jobId}` | Job status and row results. |
+
+To set an opening count, send `POST /organizations/{organizationId}/warehouses/{warehouseId}/opening-stock` with JSON:
+
+```json
+{"productId":"<product UUID>","productRevision":1,"quantityMilli":12500,"minimumMilli":5000,"requestId":"<new UUID>"}
+```
+
+`quantityMilli: 12500` means 12.5 stock units. Read the current product revision first; generate a new `requestId` for each intended save and reuse it only when retrying that same save. The server checks access, revisions, and stock rules again on every write.
+
 ## Checks
 
 ```sh
@@ -92,12 +110,13 @@ I built the work in stages: accounts and roles, warehouses and product masters, 
 
 I liked making the stock flow understandable across opening counts, transfers, reservations, and order receipt. I disliked the extra setup friction from Node's experimental SQLite flag. The hardest part was handling two people changing the same stock or form data while keeping counts and history consistent. A larger multi-server deployment would need a separate database and job infrastructure.
 
+**Estimated time:** about 27 hours elapsed from starting around 11:30 on 14 December to this review around 14:15 on 15 December 2026. This includes breaks and is not a measured total of active coding hours.
+
 ## Known limits and submission items
 
 - Purchase orders currently receive complete deliveries; partial receipts are not implemented.
 - Prices and totals have no configured currency, tax, or delivery charges. Unit conversion is not implemented.
 - Background bulk jobs persist in SQLite and resume after a server restart. An external queue and separate worker service are not included.
-- Live SMTP delivery and a hosted deployment are not yet configured for a target environment.
-- API endpoint examples beyond sign-in and session are still brief. Live SMTP inbox appearance needs a final check.
+- A hosted deployment is not configured for a target environment. Local SMTP accepted test invitation and password-reset emails, and the recipient confirmed both arrived. Target-host delivery needs a separate check if deployed.
 
 The original requirements and staged plan are in [PRD.md](PRD.md). The demo setup is in [DEMO.md](DEMO.md). The SQL schema is in [src/server/schema.sql](src/server/schema.sql).
